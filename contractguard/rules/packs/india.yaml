@@ -1,0 +1,54 @@
+# Checks for contracts under Indian law. Starter policy, not legal advice.
+name: India essentials
+rules:
+  - id: IND-001
+    title: Stamp duty is addressed
+    severity: medium
+    applies_to: [india]
+    check:
+      type: require_clause
+      cues: ['stamp\s+(duty|paper)', 'duly\s+stamped']
+    message: The contract does not mention stamp duty, and an unstamped agreement may not be admissible as evidence in court.
+    remediation: State who pays the stamp duty and make sure the agreement is stamped as the state's law requires.
+
+  - id: IND-002
+    title: Courts with jurisdiction are named
+    severity: high
+    applies_to: [india]
+    check:
+      type: require_clause
+      cues: ['jurisdiction[^.]{0,80}courts?', 'courts?[^.]{0,80}jurisdiction']
+    message: No court or city with jurisdiction is named, so it is unclear where a dispute would be heard.
+    remediation: Name the courts (for example, the courts at Bengaluru) that have exclusive jurisdiction.
+
+  - id: IND-003
+    title: Arbitration seat or governing Act is stated
+    severity: medium
+    applies_to: [india]
+    check:
+      type: require_clause
+      cues: ['arbitration\s+and\s+conciliation\s+act', 'seat\s+(and\s+venue\s+)?of\s+(the\s+)?arbitration', 'venue\s+of\s+(the\s+)?arbitration']
+    message: There is no arbitration seat, and the Arbitration and Conciliation Act, 1996 is not referred to.
+    remediation: If disputes go to arbitration, state the seat, the number of arbitrators and that the 1996 Act applies.
+
+  - id: IND-004
+    title: GST and other taxes are addressed
+    severity: medium
+    applies_to: [india]
+    check:
+      type: require_clause
+      cues: ['\bGST\b', 'goods\s+and\s+services\s+tax', 'service\s+tax', '\btaxes\b', 'tax\s+invoice']
+    message: The contract does not say who bears GST or other taxes.
+    remediation: State whether the fees include or exclude GST and who pays it.
+
+  - id: IND-005
+    title: Tax deducted at source (TDS)
+    severity: low
+    applies_to: [india]
+    check:
+      type: require_clause
+      cues: ['\bTDS\b', 'tax\s+deducted\s+at\s+source', 'withholding\s+tax']
+    message: There is no mention of TDS or withholding tax on payments.
+    remediation: Add a clause on TDS deduction and the TDS certificate the payer will give.
+
+  

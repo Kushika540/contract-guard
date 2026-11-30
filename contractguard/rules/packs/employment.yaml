@@ -1,0 +1,76 @@
+# Employment-agreement checks. Starter policy, not legal advice.
+name: Employment essentials
+rules:
+  - id: EMP-001
+    title: Compensation is specified
+    severity: high
+    applies_to: [employment]
+    check:
+      type: require_clause
+      cues: ['\bsalary\b', '\bcompensation\b', '\bremuneration\b', '\bctc\b', '\bwages?\b', 'per\s+(annum|month|year)']
+    message: No salary or compensation terms were found.
+    remediation: State base pay, pay frequency, bonus/benefit eligibility and any deductions.
+
+  - id: EMP-002
+    title: Notice period for termination
+    severity: high
+    applies_to: [employment]
+    check:
+      type: require_clause
+      cues: ['notice\s+period', '(written\s+)?notice[^.]{0,60}terminat', 'terminat[^.]{0,80}notice']
+    message: No notice period for ending the employment was found.
+    remediation: State the notice period (or pay in lieu) for both employer and employee, and any probation-period variation.
+
+  - id: EMP-003
+    title: Confidentiality obligations
+    severity: medium
+    applies_to: [employment]
+    check:
+      type: require_clause
+      cues: ['confidential']
+    message: No confidentiality obligations were found.
+    remediation: Add confidentiality terms covering employer and customer information that survive termination.
+
+  - id: EMP-004
+    title: Ownership of work product / inventions
+    severity: medium
+    applies_to: [employment]
+    check:
+      type: require_clause
+      label: Ip Ownership Assignment
+      cues: ['work\s+product', 'inventions?', 'intellectual\s+property', 'works\s+made\s+for\s+hire', 'assigns?\s+to\s+the\s+(company|employer)']
+    message: No clause assigns work product or inventions created during employment to the employer.
+    remediation: Add an IP assignment clause for work created in the course of employment.
+
+  - id: EMP-005
+    title: Post-employment non-compete may be unenforceable (India)
+    severity: medium
+    applies_to: [employment]
+    check:
+      type: flag_clause
+      status_if_found: warn
+      cues: ['non-?compet', '(shall|will|agrees?|undertakes?)(\s+to)?\s+not\b[^.]{0,80}\bcompet', 'not\s+to\s+compete', 'restraint\s+of\s+trade']
+    message: The contract restricts competing activity. Post-termination non-competes are generally void in India under Section 27 of the Indian Contract Act, 1872 (restraints during employment are treated differently) - review enforceability for the relevant jurisdiction.
+    remediation: Limit restrictions to the employment term and rely on confidentiality and IP clauses for post-employment protection, or take legal advice on the applicable law.
+
+  - id: EMP-006
+    title: Non-compete duration is reasonable
+    severity: low
+    applies_to: [employment]
+    check:
+      type: duration_limit
+      cues: ['non-?compet', '(shall|will|agrees?|undertakes?)(\s+to)?\s+not\b[^.]{0,80}\bcompet', 'not\s+to\s+compete', 'restraint\s+of\s+trade']
+      max_days: 365
+      status_if_exceeded: warn
+    message: The non-compete lasts longer than 12 months.
+    remediation: Shorten the restriction period; courts in many jurisdictions disfavour long post-employment restraints.
+
+  - id: EMP-007
+    title: Probation / termination grounds are described
+    severity: low
+    applies_to: [employment]
+    check:
+      type: require_clause
+      cues: ['probation', 'terminat[^.]{0,80}(cause|misconduct|breach)', 'dismiss']
+    message: The agreement does not describe probation or grounds for termination.
+    remediation: Describe probation, grounds for termination for cause and the process followed.

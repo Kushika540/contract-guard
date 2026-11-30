@@ -1,0 +1,100 @@
+# Non-disclosure / confidentiality agreement checks. Starter policy, not legal advice.
+name: NDA essentials
+rules:
+  - id: NDA-001
+    title: "Confidential Information is defined"
+    severity: high
+    applies_to: [nda]
+    check:
+      type: require_clause
+      cues:
+        - ['confidential\s+information', '\b(means|shall\s+mean|includes?|refers?\s+to|defined)\b']
+    message: There is no clear definition of "Confidential Information", which makes the obligations hard to enforce.
+    remediation: Define Confidential Information (e.g. all non-public information disclosed in any form) and say whether marking is required.
+
+  - id: NDA-002
+    title: Standard exclusions from confidentiality
+    severity: high
+    applies_to: [nda]
+    check:
+      type: require_clause
+      min_matches: 2
+      cues: ['(public\s+domain|publicly\s+available|generally\s+available\s+to\s+the\s+public)',
+             '(already\s+(known|in\s+(the|its)\s+possession)|prior\s+knowledge)',
+             '(independently\s+developed|developed\s+independently)',
+             '(received|obtained|rightfully\s+(received|obtained))[^.]{0,60}third\s+party']
+    message: Fewer than two of the four standard exclusions (public domain, already known, independently developed, received from a third party) were found.
+    remediation: Add the standard exclusions so the NDA does not restrict information the recipient legitimately already has.
+
+  - id: NDA-003
+    title: Use of information is limited to a defined purpose
+    severity: high
+    applies_to: [nda]
+    check:
+      type: require_clause
+      cues: ['solely\s+for\s+(the\s+)?purpose', 'only\s+for\s+(the\s+)?purpose', 'for\s+the\s+sole\s+purpose',
+             'use[^.]{0,60}(solely|only|exclusively)\s+(for|to)', 'permitted\s+purpose']
+    message: The recipient's use of the information is not clearly restricted to a stated purpose.
+    remediation: Define a permitted purpose and prohibit any other use of the information.
+
+  - id: NDA-004
+    title: Duration of confidentiality obligations
+    severity: high
+    applies_to: [nda]
+    check:
+      type: require_clause
+      cues: ['surviv', 'perpetual', 'indefinite', 'for\s+a\s+period\s+of', '\bterm\b[^.]{0,60}\byears?\b']
+    message: The agreement does not say how long confidentiality obligations last.
+    remediation: State the term and a survival period (typically 2-5 years; longer or indefinite for trade secrets).
+
+  - id: NDA-005
+    title: Return or destruction of information
+    severity: medium
+    applies_to: [nda]
+    check:
+      type: require_clause
+      cues: ['return[^.]{0,40}(or|and)[^.]{0,40}destr', 'destroy[^.]{0,40}(or|and)[^.]{0,40}return', 'return\s+or\s+delete']
+    message: There is no obligation to return or destroy confidential information when the relationship ends.
+    remediation: Require return or certified destruction of confidential materials on request or at termination.
+
+  - id: NDA-006
+    title: Compelled-disclosure carve-out
+    severity: medium
+    applies_to: [nda]
+    check:
+      type: require_clause
+      cues: ['required\s+by\s+law', 'court\s+order', 'subpoena', 'compelled', 'legal\s+process', 'governmental?\s+(authority|body)']
+    message: There is no carve-out for disclosures legally required by a court or regulator.
+    remediation: Permit legally compelled disclosure, with prompt notice to the discloser where lawful.
+
+  - id: NDA-007
+    title: Remedies / injunctive relief
+    severity: low
+    applies_to: [nda]
+    check:
+      type: require_clause
+      cues: ['injunct', 'equitable\s+relief', 'specific\s+performance', 'irreparable']
+    message: No equitable-remedy clause (e.g. injunctive relief) was found.
+    remediation: Add an acknowledgement that breach may cause irreparable harm and that injunctive relief is available.
+
+  - id: NDA-008
+    title: No transfer of rights in the information
+    severity: low
+    applies_to: [nda]
+    check:
+      type: require_clause
+      cues: ['no\s+(licen[sc]e|right)', 'remain[s]?\s+(the\s+)?(sole\s+)?property', 'retain[s]?\s+(all\s+)?(right|title)']
+    message: The NDA does not state that disclosure grants no licence or ownership rights.
+    remediation: State that all information remains the discloser's property and that no licence is granted.
+
+  - id: NDA-009
+    title: Embedded non-compete or non-solicit
+    severity: medium
+    applies_to: [nda]
+    check:
+      type: flag_clause
+      label: Non-Compete
+      status_if_found: warn
+      cues: ['not\s+to\s+compete', 'shall\s+not\s+compete', 'non-?compet', 'non-?solicit']
+    message: The NDA contains non-compete or non-solicitation language, which goes beyond confidentiality and may not be enforceable.
+    remediation: Move restrictive covenants to a separate agreement and check enforceability in the relevant jurisdiction.

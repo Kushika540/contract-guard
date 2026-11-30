@@ -1,0 +1,206 @@
+name: General commercial risk
+rules:
+  - id: GEN-001
+    title: Governing law is specified
+    severity: medium
+    applies_to: [all]
+    check:
+      type: require_clause
+      label: Governing Law
+      label_confirm: 'law|governed|governing'
+      fact_kinds: [governing_law]
+      cues: ['governed\s+by[^.]{0,200}\blaws?\b', '(?<!\()\bgoverning\s+law\b(?!\s*\))']
+    message: No governing-law clause was found, so it is unclear which jurisdiction law applies.
+    remediation: Add a governing-law clause naming the jurisdiction whose law applies.
+
+  - id: GEN-002
+    title: Dispute resolution forum or mechanism is specified
+    severity: medium
+    applies_to: [all]
+    check:
+      type: require_clause
+      cues: ['\bjurisdiction\b', '\barbitrat(ion|or)\b', '\bvenue\b', 'dispute\s+resolution']
+    message: No court jurisdiction, venue or arbitration mechanism was found for resolving disputes.
+    remediation: Specify the courts (or arbitral institution, seat and rules) that will resolve disputes.
+
+  - id: GEN-003
+    title: Contract term or expiry is defined
+    severity: medium
+    applies_to: [commercial, nda, lease]
+    check:
+      type: require_clause
+      label: Expiration Date
+      label_confirm: 'term|expir|year|month|until|commenc|effect'
+      fact_kinds: [term_length]
+      cues: ['\binitial\s+term\b', '(?<!during\sthe\s)\bterm\s+of\s+this\s+agreement\b[^.]{0,100}\b(shall\s+(be|begin|commence|continue|remain)|(is|are|be)\s+for)\b', '\bthe\s+term\s+(shall|will)\s+(begin|commence|continue|remain)', 'this\s+agreement\s+(shall|will)\s+(remain\s+in\s+(full\s+)?(force|effect)(\s+and\s+effect)?|continue(\s+in\s+(full\s+)?force(\s+and\s+effect)?)?)\s*,?\s*(until|for|through|during)\b', 'this\s+agreement\s+(shall|will)\s+expire', '\b(agreement|term)\b[^.]{0,150}\b(shall|will)\s+expire\b', '\bexpires?\s+on\b', 'until\s+terminated', '\btermination\s+date\s*:', 'agreement[^.]{0,80}\bexpiration\s+date\b|\bexpiration\s+date\s+of\s+(this|the)\s+(agreement|contract)', '\bterm\s*:\s*\w', '\bterm\s+of\s+(execution|this\s+contract)\s+from\b']
+    message: The agreement does not clearly state how long it lasts or when it expires.
+    remediation: State the effective date and the initial term, plus any renewal mechanics.
+
+  - id: GEN-004
+    title: Termination for material breach is addressed
+    severity: high
+    applies_to: [commercial, employment, lease]
+    check:
+      type: require_clause
+      cues:
+        - ['terminat', 'material\s+breach|default|failure\s+to\s+(perform|comply)']
+    message: No right to terminate for material breach (or a cure mechanism) was found.
+    remediation: Add a termination-for-cause clause with written notice and a cure period.
+
+  - id: GEN-005
+    title: Limitation of liability is present
+    severity: high
+    applies_to: [commercial]
+    check:
+      type: require_clause
+      label: Cap On Liability
+      label_confirm: 'liab'
+      cues: ['in\s+no\s+event\s+(shall|will)[^.]{0,120}liab\w*[^.]{0,160}(exceed|aggregate|(?<!not\s)limited\s+to)', 'liab\w*[^.]{0,80}(shall|will|may|can)\s*not\s+exceed', 'aggregate\s+liability', 'non-?recourse', 'limited[\s-]recourse', 'liab\w*[^.]{0,120}(?<!not\s)\blimited\s+to\b', 'liab\w*[^.]{0,80}capped\s+at']
+    message: No limitation of liability was found; exposure may be unlimited.
+    remediation: Add a mutual liability cap (commonly tied to fees paid in the last 12 months).
+
+  - id: GEN-006
+    title: Unlimited liability language
+    severity: high
+    applies_to: [commercial]
+    check:
+      type: flag_clause
+      status_if_found: fail
+      cues: ['unlimited\s+(liability|damages)', 'liab\w*[^.]{0,140}?\b(shall\s+be|is|are|will\s+be)\s+unlimited', 'no\s+(limit|cap)\s+(on|to)\s+(its\s+|their\s+)?liab']
+    message: The contract appears to expose a party to unlimited liability - confirm this is intentional.
+    remediation: Cap liability, or restrict uncapped exposure to narrow carve-outs.
+
+  - id: GEN-007
+    title: Indemnification terms are present
+    severity: medium
+    applies_to: [commercial]
+    check:
+      type: require_clause
+      cues: ['indemnif', 'hold\s+harmless']
+    message: No indemnification clause was found.
+    remediation: Add indemnities for third-party IP claims and data breaches, with notice and defence procedures.
+
+  - id: GEN-008
+    title: Confidentiality obligations are present
+    severity: medium
+    applies_to: [commercial, employment]
+    check:
+      type: require_clause
+      cues: ['confidential']
+    message: No confidentiality obligations were found.
+    remediation: Add a confidentiality clause covering definition, permitted use, exceptions and survival.
+
+  - id: GEN-009
+    title: Auto-renewal has a non-renewal notice window
+    severity: high
+    applies_to: [all]
+    check: {type: custom, name: auto_renewal_notice}
+    message: The contract renews automatically but no notice period for opting out was found - an easy deadline to miss.
+    remediation: State exactly how many days before expiry non-renewal notice must be given, and set a calendar reminder.
+
+  - id: GEN-010
+    title: Payment terms are specified
+    severity: medium
+    applies_to: [services, saas, supply, distribution, license]
+    check:
+      type: require_clause
+      cues: ['\binvoice', '\bpayment\s+terms\b', '\bfees?\b[^.]{0,80}\b(payable|due|paid)\b', '\bnet\s+\d{1,3}\b']
+    message: No payment terms (amounts, invoicing or due dates) were found.
+    remediation: Specify fees, invoicing cadence, payment due date and late-payment consequences.
+
+  - id: GEN-012
+    title: Intellectual-property ownership or licence is addressed
+    severity: medium
+    applies_to: [services, saas, license, distribution, jv]
+    check:
+      type: require_clause
+      label: License Grant
+      label_confirm: 'licen|intellectual|ownership|work\s+product'
+      cues: ['licen[sc]e\s+(is\s+)?granted', '\bgrants?\s+(to\s+\w+(\s+\w+){0,3}\s+)?(a|an)\s+([\w-]+\s+){0,3}licen[sc]e', '\bgrants?\b[^.]{0,80}\b(non-?exclusive|exclusive|limited)\b[^.]{0,80}\blicen[sc]es?\b', 'shall\s+(own|retain)[^.]{0,60}intellectual\s+property', 'intellectual\s+property[^.]{0,80}\b(owned\s+by|shall\s+(belong|remain|vest))', 'shall\s+be\s+the\s+(sole\s+)?(and\s+)?(exclusive\s+)?owner', 'ownership\s+of\s+(all\s+|any\s+)?(the\s+)?(intellectual|work\s+product|deliverables|inventions|software)']
+    message: No clause on intellectual-property ownership or licensing was found.
+    remediation: State who owns pre-existing and newly created IP and what licence rights each party receives.
+
+  - id: GEN-013
+    title: Assignment and change-of-control restrictions
+    severity: low
+    applies_to: [commercial]
+    check:
+      type: require_clause
+      label: Anti-Assignment
+      label_confirm: 'assign|transfer|change\s+of\s+control'
+      cues: ['\b(may|shall|will|can)\s+not\s+(\w+\s+){0,3}(assign|transfer)', '\bnot\s+be\s+(assigned|transferred)', '\bcannot\s+be\s+(assigned|transferred)', 'neither\s+party\s+(may|shall)\s+(assign|transfer)', 'without\s+(the\s+)?(prior\s+)?(written\s+)?consent[^.]{0,80}\bassign', '\bassign\w*[^.]{0,80}without\s+(the\s+)?(prior\s+)?(written\s+)?consent', 'any\s+(attempted\s+)?assignment[^.]{0,60}(void|invalid)', 'change\s+of\s+control[^.]{0,120}(consent|void|terminat|prohibit|restrict)', '\bno\s+(party|person)\s+(may|shall|will)\s+(\w+\s+){0,2}(assign|transfer)', '\b(assignable|transferable)\b[^.]{0,60}\bonly\b']
+    message: No restriction on assignment was found, so either party may be able to transfer the contract freely.
+    remediation: Require prior written consent for assignment, with a carve-out for mergers if desired.
+
+  - id: GEN-014
+    title: Force majeure is addressed
+    severity: low
+    applies_to: [commercial, lease]
+    check:
+      type: require_clause
+      cues: ['force\s+majeure', 'act[s]?\s+of\s+god', 'beyond\s+(the\s+)?(reasonable\s+)?control']
+    message: No force-majeure clause was found.
+    remediation: Add a force-majeure clause covering events beyond reasonable control, with notice and termination rights.
+
+  - id: GEN-015
+    title: Entire-agreement / amendment clause
+    severity: low
+    applies_to: [all]
+    check:
+      type: require_clause
+      cues: ['entire\s+agreement', 'supersede[sd]?\s+(all\s+)?prior', 'amend(ed|ment)?[^.]{0,60}in\s+writing']
+    message: No entire-agreement or written-amendment clause was found.
+    remediation: Add an entire-agreement clause and require amendments to be in writing and signed by both parties.
+
+  - id: GEN-016
+    title: Unfilled placeholders or blanks
+    severity: medium
+    applies_to: [all]
+    check:
+      type: pattern_absent
+      status_if_found: warn
+      exclude: ['\bby\s*:', 'signed\s+(for|by)', '\bsignature\b', 'in\s+witness\s+whereof', '\bname\s*:', '\bdate\s*:', '\btitle\s*:']
+      cues: ['\[\s*[•\*]\s*\]', '\[\s*(insert|tbd|to\s+be\s+(determined|completed))[^\]]*\]', '_{5,}', '\bTBD\b']
+    message: The document contains unfilled placeholders or blanks that must be completed before signing.
+    remediation: Complete every blank and remove drafting notes before execution.
+
+  - id: GEN-017
+    title: Signature block is present
+    severity: low
+    applies_to: [all]
+    check:
+      type: require_clause
+      cues: ['in\s+witness\s+whereof', '\bsigned\b', '\bsignature\b', '\bby\s*:', 'authori[sz]ed\s+signator']
+    message: No signature block or execution wording was found.
+    remediation: Ensure the final document includes signature blocks for every party.
+
+  - id: GEN-018
+    title: Conflicting governing-law statements
+    severity: medium
+    applies_to: [all]
+    check: {type: custom, name: conflicting_governing_law}
+    message: The contract names more than one governing law.
+    remediation: Keep a single governing law, or clearly separate which law governs which part.
+
+  - id: GEN-019
+    title: Insurance requirements for service providers
+    severity: low
+    applies_to: [services, supply]
+    check:
+      type: require_clause
+      label: Insurance
+      label_confirm: 'insur'
+      cues: ['\b(shall|must|will|agrees?\s+to)\s+(\w+\s+){0,4}(maintain|carry|procure|obtain|keep)\b[^.]{0,100}\binsurance\b', 'certificates?\s+of\s+insurance', '\b(general|professional|public)\s+liability\s+insurance\b', 'workers.{0,3}\s+compensation\s+insurance']
+    message: No insurance requirement was found.
+    remediation: Require appropriate insurance with minimum coverage amounts.
+
+  - id: GEN-020
+    title: Unilateral sole-discretion language
+    severity: low
+    applies_to: [commercial]
+    check:
+      type: pattern_absent
+      status_if_found: warn
+      cues: ['sole\s+(and\s+absolute\s+)?discretion']
+    message: The contract gives a party sole discretion over some decision - check whether this is one-sided.
+    remediation: Consider replacing sole discretion with a reasonableness standard, or making it mutual.
