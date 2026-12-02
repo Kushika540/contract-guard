@@ -110,10 +110,7 @@ It writes `evaluate_examples.txt` with real cases where the app and the experts 
 
 ContractGuard is a student project. A pass means our rules did not find a problem, not that the contract is safe. Have a lawyer look at anything important.
 
-## Team
 
-Nandana P, Kushika Kumari, Aditi Thakur, Theertha S.
-Supervisor: Dr Asha Kurian.
 
 ## Credits
 
